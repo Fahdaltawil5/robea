@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>لوحة التحكم - حداد السعودية</title>
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --primary-dark: #0f1e36;
+            --secondary: #f59e0b;
+            --bg: #f1f5f9;
+            --white: #ffffff;
+            --text: #1e293b;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --success: #16a34a;
+            --danger: #dc2626;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, Arial, sans-serif;
+        }
+
+        html, body {
+            width: 100%;
+            max-width: 100vw;
+            overflow-x: hidden;
+            background-color: var(--bg);
+            color: var(--text);
+        }
+
+        /* شاشة تسجيل الدخول */
+        .login-overlay {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            z-index: 9999;
+        }
+
+        .login-box {
+            background: var(--white);
+            padding: 30px 25px;
+            border-radius: 14px;
+            width: 100%;
+            max-width: 380px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            text-align: center;
+        }
+
+        .login-box h2 {
+            color: var(--primary-dark);
+            font-weight: 800;
+            margin-bottom: 6px;
+        }
+
+        .login-box p {
+            color: var(--muted);
+            font-size: 0.9rem;
+            margin-bottom: 20px;
+        }
+
+        .login-error {
+            background: #fee2e2;
+            color: var(--danger);
+            padding: 8px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            margin-bottom: 15px;
+            display: none;
+            font-weight: 600;
+        }
+
+        /* الهيكل العام */
+        .app-wrapper {
+            display: flex;
+            min-height: 100vh;
+            width: 100%;
+        }
+
+        /* القائمة الجانبية */
+        .sidebar {
+            width: 260px;
+            background-color: var(--primary-dark);
+            color: var(--white);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            right: 0;
+            z-index: 1000;
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.55);
+            z-index: 990;
+            display: none;
+        }
+
+        .sidebar-backdrop.show {
+            display: block;
+        }
+
+        .sidebar-header {
+            padding: 22px 18px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            position: relative;
+        }
+
+        .close-sidebar {
+            display: none;
+            position: absolute;
+            left: 15px;
+            top: 18px;
+            background: none;
+            border: none;
+            color: var(--white);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .sidebar-header h2 {
+            color: var(--secondary);
+            font-weight: 800;
+            font-size: 1.4rem;
+        }
+
+        .sidebar-header span {
+            font-size: 0.8rem;
+            color: #94a3b8;
+        }
+
+        .nav-menu {
+            list-style: none;
+            padding: 15px 10px;
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .nav-item {
+            margin-bottom: 6px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 14px;
+            color: #cbd5e1;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 0.95rem;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            background-color: var(--primary);
+            color: var(--white);
+        }
+
+        .nav-link.active {
+            border-right: 4px solid var(--secondary);
+        }
+
+        .sidebar-footer {
+            padding: 15px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .btn-view-site {
+            display: block;
+            text-align: center;
+            background-color: var(--secondary);
+            color: var(--primary-dark);
+            padding: 10px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        .btn-logout {
+            background: rgba(255,255,255,0.08);
+            color: #fca5a5;
+            border: 1px solid rgba(252,165,165,0.2);
+            padding: 8px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 0.85rem;
+        }
+
+        /* المحتوى الرئيسي */
+        .main-content {
+            flex: 1;
+            margin-right: 260px;
+            min-width: 0;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* الشريط العلوي */
+        .topbar {
+            background-color: var(--white);
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+            position: sticky;
+            top: 0;
+            z-index: 900;
+            gap: 10px;
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .menu-toggle {
+            display: none;
+            background: var(--primary);
+            color: var(--white);
+            border: none;
+            width: 38px;
+            height: 38px;
+            border-radius: 8px;
+            font-size: 1.3rem;
+            cursor: pointer;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .topbar-title {
+            font-weight: 700;
+            color: var(--primary-dark);
+            font-size: 1rem;
+        }
+
+        .admin-profile {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        .avatar {
+            width: 34px;
+            height: 34px;
+            background-color: var(--primary);
+            color: var(--secondary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            flex-shrink: 0;
+        }
+
+        .container {
+            padding: 20px;
+            max-width: 1250px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .tab-section {
+            display: none;
+            width: 100%;
+        }
+
+        .tab-section.active {
+            display: block;
+        }
+
+        .page-title {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: var(--primary-dark);
+            margin-bottom: 18px;
+        }
+
+        /* بطاقات الإحصائيات */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 14px;
+            margin-bottom: 22px;
+        }
+
+        .kpi-card {
+            background: var(--white);
+            padding: 16px;
+            border-radius: 10px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+            border-right: 4px solid var(--primary);
+        }
+
+        .kpi-card.gold { border-right-color: var(--secondary); }
+        .kpi-card.green { border-right-color: var(--success); }
+
+        .kpi-card span {
+            color: var(--muted);
+            font-size: 0.85rem;
+            font-weight: 600;
+            display: block;
+        }
+
+        .kpi-card h3 {
+            font-size: 1.65rem;
+            font-weight: 800;
+            color: var(--text);
+            margin-top: 4px;
+        }
+
+        /* البطاقات والجداول */
+        .card {
+            background: var(--white);
+            border-radius: 12px;
+            padding: 18px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+            margin-bottom: 20px;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .card-header h3 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        table {
+            width: 100%;
+            min-width: 560px;
+            border-collapse: collapse;
+            text-align: right;
+        }
+
+        th, td {
+            padding: 12px 10px;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.9rem;
+            white-space: nowrap;
+        }
+
+        td.wrap-text {
+            white-space: normal;
+            min-width: 160px;
+        }
+
+        th {
+            background-color: #f8fafc;
+            color: var(--muted);
+            font-weight: 700;
+        }
+
+        .badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            display: inline-block;
+        }
+
+        .badge-new { background: #dbeafe; color: #1e40af; }
+        .badge-pending { background: #fef3c7; color: #92400e; }
+        .badge-done { background: #dcfce7; color: #166534; }
+
+        /* الأزرار والنماذج */
+        .btn {
+            padding: 8px 14px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: 0.2s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+
+        .btn-primary { background: var(--primary); color: var(--white); }
+        .btn-secondary { background: var(--secondary); color: var(--primary-dark); }
+        .btn-danger { background: #fee2e2; color: var(--danger); }
+        .btn-wa { background: #25d366; color: var(--white); }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+            text-align: right;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            background: var(--white);
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            right: 20px;
+            max-width: 340px;
+            margin: 0 auto;
+            background: var(--primary-dark);
+            color: var(--white);
+            padding: 12px 18px;
+            border-radius: 8px;
+            border-right: 4px solid var(--secondary);
+            display: none;
+            z-index: 3000;
+            font-weight: 600;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.25);
+        }
+
+        /* تجاوب الشاشات الصغيرة والجوال */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(100%);
+                width: 250px;
+            }
+            .sidebar.open {
+                transform: translateX(0);
+            }
+            .close-sidebar {
+                display: block;
+            }
+            .main-content {
+                margin-right: 0;
+                width: 100%;
+            }
+            .menu-toggle {
+                display: inline-flex;
+            }
+            .admin-profile span {
+                display: none;
+            }
+            .container {
+                padding: 14px;
+            }
+            .card {
+                padding: 14px;
+            }
+            .kpi-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- شاشة تسجيل الدخول -->
+    <div class="login-overlay" id="loginOverlay">
+        <div class="login-box">
+            <h2>حداد السعودية</h2>
+            <p>تسجيل الدخول إلى لوحة التحكم</p>
+            <div class="login-error" id="loginError">اسم المستخدم أو كلمة المرور غير صحيحة</div>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label>اسم المستخدم</label>
+                    <input type="text" id="loginUser" required placeholder="admin" value="admin">
+                </div>
+                <div class="form-group">
+                    <label>كلمة المرور</label>
+                    <input type="password" id="loginPass" required placeholder="••••••" value="123456">
+                </div>
+                <button type="submit" class="btn btn-primary" style="width:100%; padding:12px; font-size:1rem;">دخول للوحة التحكم</button>
+            </form>
+        </div>
+    </div>
+
+
+
+    <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="toggleSidebar(false)"></div>
+
+    <div class="app-wrapper">
+        <!-- القائمة الجانبية -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <button class="close-sidebar" onclick="toggleSidebar(false)">&times;</button>
+                <h2>حداد السعودية</h2>
+                <span>لوحة إدارة الموقع</span>
+            </div>
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a class="nav-link active" onclick="switchTab('overview', this)">📊 نظرة عامة</a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" onclick="switchTab('section', this)">📋 اضافة عمل جديد</a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" onclick="switchTab('orders', this)">📋 طلبات العملاء</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" onclick="switchTab('sections', this)">🗂️ إدارة الأقسام</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" onclick="switchTab('settings', this)">⚙️ إعدادات الموقع</a>
+                </li>
+            </ul>
+            <div class="sidebar-footer">
+                <a href="index.html" class="btn-view-site">معاينة الموقع ↗</a>
+                <button class="btn-logout" onclick="logout()">تسجيل الخروج</button>
+            </div>
+        </aside>
+
+        <!-- المحتوى الرئيسي -->
+        <main class="main-content">
+            <header class="topbar">
+                <div class="topbar-right">
+                    <button class="menu-toggle" onclick="toggleSidebar(true)" aria-label="القائمة">☰</button>
+                    <span class="topbar-title">لوحة التحكم</span>
+                </div>
+                <div class="admin-profile">
+                    <span>المشرف العام</span>
+                    <div class="avatar">م</div>
+                </div>
+            </header>
+
+            <div class="container">
+                <!-- 1. نظرة عامة -->
+                <section id="overview" class="tab-section active">
+                    <h1 class="page-title">نظرة عامة على الأداء</h1>
+                    <div class="kpi-grid">
+                        <div class="kpi-card">
+                            <span>إجمالي الطلبات</span>
+                            <h3 id="kpiTotalOrders">0</h3>
+                        </div>
+                        <div class="kpi-card gold">
+                            <span>بانتظار المعاينة</span>
+                            <h3 id="kpiPendingOrders">0</h3>
+                        </div>
+                        <div class="kpi-card green">
+                            <span>الأقسام النشطة</span>
+                            <h3 id="kpiTotalSections">0</h3>
+                        </div>
+                        <div class="kpi-card">
+                            <span>المشاريع المنجزة</span>
+                            <h3 id="kpiProjects">+850</h3>
+                        </div>
+                    </div>
+
+                    
+                    <div id="panelSection" style="display:fixed;" position:fixed;>
+            <h3 style="color:#0f1e36; margin-bottom:15px; text-align:center;">إضافة عمل جديد داخل قسم</h3>
+            
+            <select id="workCategory" style="width: 100%; padding: 10px; margin-bottom: 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-family: inherit;">
+    <optgroup label="--- قسم خدماتنا المتميزة ---">
+        <option value="mazallat">قسم خدماتنا: مظلات</option>
+        <option value="sawater">قسم خدماتنا: سواتر</option>
+        <option value="hangars">قسم خدماتنا: هناجر ومستودعات</option>
+        <option value="pergolas">قسم خدماتنا: برجولات وجلسات</option>
+         </optgroup>
+    <optgroup label="--- قسم من أعمالنا ---">
+        <option value="work-sawater">من أعمالنا: سواتر</option>
+        <option value="work-mazallat">من أعمالنا: مظلات</option>
+        <option value="work-tents">من أعمالنا: خيام وبيوت شعر</option>
+            </optgroup>
+    <optgroup label="--- عام ---">
+        <option value="general">أحدث أعمالنا المنفذة (عام)</option>
+    </optgroup>
+</select>
+
+
+            <input type="text" id="workTitle" placeholder="عنوان العمل (مثال: مظلة سيارات مودرن)" style="width:100%; padding:10px; margin-bottom:10px; border:1px solid #ccc; border-radius:5px;">
+            <textarea id="workDesc" rows="2" placeholder="وصف قصير للعمل..." style="width:100%; padding:10px; margin-bottom:10px; border:1px solid #ccc; border-radius:5px;"></textarea>
+            <input type="file" id="workImage" accept="image/*" style="width:100%; margin-bottom:12px;">
+            <button type="button" id="publishBtn" onclick="publishWork()" style="width:100%; padding:12px; background:#c9a054; color:#0f1e36; border:none; border-radius:5px; font-weight:bold; font-size:16px; cursor:pointer;">نشر العمل في القسم</button>
+            <p id="uploadMsg" style="text-align:center; font-weight:bold; margin-top:10px;"></p>
+            <hr style="margin:20px 0;">
+            <h4 style="color:#0f1e36; margin-bottom:10px;">الأعمال المنشورة:</h4>
+            <div id="adminWorksList">جاري التحميل...</div>
+        </div>
+    </div>
+</div>
+
+
+
+                <!-- 2. طلبات العملاء -->
+                <section id="orders" class="tab-section">
+                    <h1 class="page-title">إدارة طلبات العملاء</h1>
+                    <div class="card">
+                        <div class="table-responsive">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>العميل</th>
+                                        <th>رقم الجوال</th>
+                                        <th>القسم</th>
+                                        <th>التفاصيل</th>
+                                        <th>الحالة</th>
+                                        <th>إجراءات</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="allOrdersBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 3. إدارة الأقسام -->
+                <section id="sections" class="tab-section">
+                    <h1 class="page-title">إدارة أقسام الموقع</h1>
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 id="secFormTitle">إضافة قسم جديد</h3>
+                            <button type="button" id="cancelEditBtn" class="btn btn-danger" style="display:none;" onclick="resetSectionForm()">إلغاء التعديل</button>
+                        </div>
+                        <form id="sectionForm">
+                            <input type="hidden" id="secId">
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label>اسم القسم</label>
+                                    <input type="text" id="secName" required placeholder="مثال: قسم القرميد والمستودعات">
+                                </div>
+                                <div class="form-group">
+                                    <label>صورة القسم (اسم الملف أو الرابط)</label>
+                                    <input type="text" id="secImg" required placeholder="مثال: qarmid.jpg">
+                                </div>
+                                <div class="form-group">
+                                    <label>حالة الظهور بالموقع</label>
+                                    <select id="secStatus">
+                                        <option value="active">نشط (يظهر للزوار)</option>
+                                        <option value="hidden">مخفي مؤقتاً</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>وصف القسم والمحتوى</label>
+                                <textarea id="secDesc" rows="3" required placeholder="اكتب تفاصيل هذا القسم..."></textarea>
+                            </div>
+                            <button type="submit" id="secSubmitBtn" class="btn btn-primary">+ حفظ وإضافة القسم</button>
+                        </form>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>الأقسام المسجلة بالموقع</h3>
+                        </div>
+                        <div class="table-responsive">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>اسم القسم</th>
+                                        <th>الوصف</th>
+                                        <th>الصورة</th>
+                                        <th>الحالة</th>
+                                        <th>إجراءات</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="sectionsListBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 4. إعدادات الموقع -->
+                <section id="settings" class="tab-section">
+                    <h1 class="page-title">إعدادات الموقع والدخول</h1>
+                    <div class="card">
+                        <form id="settingsForm">
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label>رقم الجوال للاتصال المباشر</label>
+                                    <input type="text" id="setPhone" value="0500000000">
+                                </div>
+                                <div class="form-group">
+                                    <label>رقم الواتساب (بدون +)</label>
+                                    <input type="text" id="setWhatsapp" value="966500000000">
+                                </div>
+                                <div class="form-group">
+                                    <label>سنوات الخبرة</label>
+                                    <input type="text" id="setYears" value="+12">
+                                </div>
+                                <div class="form-group">
+                                    <label>عدد المشاريع المنفذة</label>
+                                    <input type="text" id="setProjects" value="+850">
+                                </div>
+                                <div class="form-group">
+                                    <label>اسم مستخدم الإدارة</label>
+                                    <input type="text" id="setAdminUser" value="admin">
+                                </div>
+                                <div class="form-group">
+                                    <label>كلمة مرور الإدارة</label>
+                                    <input type="text" id="setAdminPass" value="123456">
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-secondary">حفظ جميع الإعدادات</button>
+                        </form>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <div class="toast" id="toast">تم حفظ التغييرات بنجاح!</div>
+
+    <script>
+        // إعدادات افتراضية
+        let siteSettings = JSON.parse(localStorage.getItem('haddad_settings')) || {
+            phone: '736248969',
+            whatsapp: '966500000000',
+            years: '+12',
+            projects: '+850',
+            adminUser: 'admin',
+            adminPass: '123456'
+        };
+
+        // التحقق من تسجيل الدخول
+        if (sessionStorage.getItem('haddad_logged_in') === 'true') {
+            document.getElementById('loginOverlay').style.display = 'none';
+        }
+
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const u = document.getElementById('loginUser').value.trim();
+            const p = document.getElementById('loginPass').value.trim();
+            if (u === siteSettings.adminUser && p === siteSettings.adminPass) {
+                sessionStorage.setItem('haddad_logged_in', 'true');
+                document.getElementById('loginOverlay').style.display = 'none';
+            } else {
+                document.getElementById('loginError').style.display = 'block';
+            }
+        });
+
+        function logout() {
+            sessionStorage.removeItem('haddad_logged_in');
+            location.reload();
+        }
+
+        // بيانات الطلبات والأقسام
+        let orders = JSON.parse(localStorage.getItem('haddad_orders')) || [
+            { id: 1, name: 'أحمد ', phone: '0551234567', service: 'مظلات سيارات وحدائق', notes: 'مساحة 6×4 متر - الرياض', status: 'new' },
+            { id: 2, name: 'خالد ', phone: '0509876543', service: 'سواتر حديد وقماش', notes: 'سور بطول 25 متر', status: 'pending' }
+        ];
+
+        let siteSections = JSON.parse(localStorage.getItem('haddad_sections')) || [
+            { id: 1, name: 'مظلات سيارات وحدائق', desc: 'تركيب مظلات قماش PVC وبولي إيثيلين ومظلات حديد وخشب.', img: 'mazallat.jpg', status: 'active' },
+            { id: 2, name: 'سواتر حديد وقماش', desc: 'تنفيذ سواتر شرائح ومجدول حديد وسواتر قماش لحماية الخصوصية.', img: 'sawater.jpg', status: 'active' },
+            { id: 3, name: 'برجولات وجلسات', desc: 'تصميم وتنفيذ برجولات حدائق وأسطح بأشكال هندسية جذابة.', img: 'pergolas.jpg', status: 'active' }
+        ];
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.style.display = 'block';
+            setTimeout(() => toast.style.display = 'none', 2800);
+        }
+
+        function toggleSidebar(forceState) {
+            const sidebar = document.getElementById('sidebar');
+            const backdrop = document.getElementById('sidebarBackdrop');
+            const isOpen = typeof forceState === 'boolean' ? forceState : !sidebar.classList.contains('open');
+            sidebar.classList.toggle('open', isOpen);
+            backdrop.classList.toggle('show', isOpen);
+        }
+
+        function switchTab(tabId, el) {
+            document.querySelectorAll('.tab-section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            if (el) el.classList.add('active');
+            toggleSidebar(false);
+        }
+
+        function getStatusBadge(status) {
+            if (status === 'new') return '<span class="badge badge-new">طلب جديد</span>';
+            if (status === 'pending') return '<span class="badge badge-pending">قيد المعاينة</span>';
+            return '<span class="badge badge-done">مكتمل</span>';
+        }
+
+        function renderOrders() {
+            const recentBody = document.getElementById('recentOrdersBody');
+            const allBody = document.getElementById('allOrdersBody');
+            recentBody.innerHTML = '';
+            allBody.innerHTML = '';
+
+            orders.forEach(order => {
+                recentBody.innerHTML += '<tr>' +
+                    '<td><strong>' + order.name + '</strong></td>' +
+                    '<td>' + order.service + '</td>' +
+                    '<td dir="ltr" style="text-align:right">' + order.phone + '</td>' +
+                    '<td>' + getStatusBadge(order.status) + '</td>' +
+                '</tr>';
+
+                const waNum = '966' + order.phone.replace(/^0/, '');
+                allBody.innerHTML += '<tr>' +
+                    '<td><strong>' + order.name + '</strong></td>' +
+                    '<td dir="ltr" style="text-align:right">' + order.phone + '</td>' +
+                    '<td>' + order.service + '</td>' +
+                    '<td class="wrap-text">' + order.notes + '</td>' +
+                    '<td>' +
+                        '<select onchange="updateOrderStatus(' + order.id + ', this.value)" style="padding:6px; border-radius:6px; border:1px solid #cbd5e1;">' +
+                            '<option value="new" ' + (order.status === 'new' ? 'selected' : '') + '>جديد</option>' +
+                            '<option value="pending" ' + (order.status === 'pending' ? 'selected' : '') + '>قيد المعاينة</option>' +
+                            '<option value="done" ' + (order.status === 'done' ? 'selected' : '') + '>مكتمل</option>' +
+                        '</select>' +
+                    '</td>' +
+                    '<td>' +
+                        '<a href="https://wa.me/' + waNum + '" target="_blank" class="btn btn-wa">واتساب</a> ' +
+                        '<button onclick="deleteOrder(' + order.id + ')" class="btn btn-danger">حذف</button>' +
+                    '</td>' +
+                '</tr>';
+            });
+
+            document.getElementById('kpiTotalOrders').textContent = orders.length;
+            document.getElementById('kpiPendingOrders').textContent = orders.filter(o => o.status !== 'done').length;
+            localStorage.setItem('haddad_orders', JSON.stringify(orders));
+        }
+
+        function updateOrderStatus(id, newStatus) {
+            orders = orders.map(o => o.id === id ? { ...o, status: newStatus } : o);
+            renderOrders();
+            showToast('تم تحديث حالة الطلب');
+        }
+
+        function deleteOrder(id) {
+            orders = orders.filter(o => o.id !== id);
+            renderOrders();
+            showToast('تم حذف الطلب');
+        }
+
+        function renderSections() {
+            const tbody = document.getElementById('sectionsListBody');
+            tbody.innerHTML = '';
+
+            siteSections.forEach(sec => {
+                const statusBadge = sec.status === 'active' 
+                    ? '<span class="badge badge-done">نشط</span>' 
+                    : '<span class="badge badge-pending">مخفي</span>';
+
+                tbody.innerHTML += '<tr>' +
+                    '<td><strong>' + sec.name + '</strong></td>' +
+                    '<td class="wrap-text">' + sec.desc + '</td>' +
+                    '<td dir="ltr" style="text-align:right">' + sec.img + '</td>' +
+                    '<td>' + statusBadge + '</td>' +
+                    '<td>' +
+                        '<button onclick="editSection(' + sec.id + ')" class="btn btn-secondary">تعديل</button> ' +
+                        '<button onclick="deleteSection(' + sec.id + ')" class="btn btn-danger">حذف</button>' +
+                    '</td>' +
+                '</tr>';
+            });
+
+            document.getElementById('kpiTotalSections').textContent = siteSections.filter(s => s.status === 'active').length;
+            localStorage.setItem('haddad_sections', JSON.stringify(siteSections));
+        }
+
+        document.getElementById('sectionForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const id = document.getElementById('secId').value;
+            const name = document.getElementById('secName').value;
+            const img = document.getElementById('secImg').value;
+            const status = document.getElementById('secStatus').value;
+            const desc = document.getElementById('secDesc').value;
+
+            if (id) {
+                siteSections = siteSections.map(s => s.id == id ? { id: Number(id), name, img, status, desc } : s);
+                showToast('تم تعديل بيانات القسم بنجاح');
+            } else {
+                siteSections.push({ id: Date.now(), name, img, status, desc });
+                showToast('تمت إضافة القسم الجديد بنجاح');
+            }
+
+            resetSectionForm();
+            renderSections();
+        });
+
+        function editSection(id) {
+            const sec = siteSections.find(s => s.id === id);
+            if (!sec) return;
+
+            document.getElementById('secId').value = sec.id;
+            document.getElementById('secName').value = sec.name;
+            document.getElementById('secImg').value = sec.img;
+            document.getElementById('secStatus').value = sec.status;
+            document.getElementById('secDesc').value = sec.desc;
+
+            document.getElementById('secFormTitle').textContent = 'تعديل القسم: ' + sec.name;
+            document.getElementById('secSubmitBtn').textContent = '✔ حفظ التعديلات';
+            document.getElementById('cancelEditBtn').style.display = 'inline-block';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function resetSectionForm() {
+            document.getElementById('sectionForm').reset();
+            document.getElementById('secId').value = '';
+            document.getElementById('secFormTitle').textContent = 'إضافة قسم جديد';
+            document.getElementById('secSubmitBtn').textContent = '+ حفظ وإضافة القسم';
+            document.getElementById('cancelEditBtn').style.display = 'none';
+        }
+
+        function deleteSection(id) {
+            if (confirm('هل أنت متأكد من حذف هذا القسم نهائياً؟')) {
+                siteSections = siteSections.filter(s => s.id !== id);
+                renderSections();
+                showToast('تم حذف القسم');
+            }
+        }
+
+        // تحميل وحفظ الإعدادات
+        function loadSettingsInputs() {
+            document.getElementById('setPhone').value = siteSettings.phone;
+            document.getElementById('setWhatsapp').value = siteSettings.whatsapp;
+            document.getElementById('setYears').value = siteSettings.years;
+            document.getElementById('setProjects').value = siteSettings.projects;
+            document.getElementById('setAdminUser').value = siteSettings.adminUser;
+            document.getElementById('setAdminPass').value = siteSettings.adminPass;
+            document.getElementById('kpiProjects').textContent = siteSettings.projects;
+        }
+
+        document.getElementById('settingsForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            siteSettings = {
+                phone: document.getElementById('setPhone').value,
+                whatsapp: document.getElementById('setWhatsapp').value,
+                years: document.getElementById('setYears').value,
+                projects: document.getElementById('setProjects').value,
+                adminUser: document.getElementById('setAdminUser').value,
+                adminPass: document.getElementById('setAdminPass').value
+            };
+            localStorage.setItem('haddad_settings', JSON.stringify(siteSettings));
+            document.getElementById('kpiProjects').textContent = siteSettings.projects;
+            showToast('تم حفظ الإعدادات بنجاح');
+        });
+
+        loadSettingsInputs();
+        renderOrders();
+        renderSections();
+
+function toggleSectionWorks(boxId, cardElement) {
+    var box = document.getElementById(boxId);
+    if (!box) return;
+    var icon = cardElement ? cardElement.querySelector('.toggle-icon') : null;
+    if (window.getComputedStyle(box).display === 'none') {
+        box.style.setProperty('display', 'block', 'important');
+        if (icon) icon.style.transform = 'rotate(180deg)';
+    } else {
+        box.style.setProperty('display', 'none', 'important');
+        if (icon) icon.style.transform = 'rotate(0deg)';
+    }
+}
+
+function resizeImg(file) {
+    return new Promise(function(resolve) {
+        var reader = new FileReader();
+        reader.onload = function(e) {
+            var img = new Image();
+            img.onload = function() {
+                var canvas = document.createElement('canvas');
+                var w = img.width > 800 ? 800 : img.width;
+                canvas.width = w;
+                canvas.height = img.height * (w / img.width);
+                canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+                resolve(canvas.toDataURL('image/jpeg', 0.75));
+            };
+            img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+    });
+}
+
+async function publishWork() {
+    var cat = document.getElementById('workCategory').value;
+    var title = document.getElementById('workTitle').value.trim() || "عمل منفذ";
+    var desc = document.getElementById('workDesc').value.trim();
+    var fileInput = document.getElementById('workImage');
+    var msg = document.getElementById('uploadMsg');
+    var btn = document.getElementById('publishBtn');
+
+    if (!fileInput.files || fileInput.files.length === 0) {
+        msg.style.color = "red";
+        msg.innerText = "يرجى اختيار صورة أولاً!";
+        return;
+    }
+
+    btn.disabled = true;
+    msg.style.color = "#0f1e36";
+    msg.innerText = "جاري رفع الصورة...";
+
+    try {
+        var base64Img = await resizeImg(fileInput.files.item(0));
+        await fetch(SCRIPT_URL, {
+            method: "POST",
+            mode: "no-cors",
+            body: JSON.stringify({
+                action: "add",
+                title: cat + "::" + title,
+                desc: desc,
+                image: base64Img
+            })
+        });
+        msg.style.color = "green";
+        msg.innerText = "تم النشر بنجاح!";
+        document.getElementById('workTitle').value = '';
+        document.getElementById('workDesc').value = '';
+        fileInput.value = '';
+        setTimeout(fetchWorks, 1500);
+    } catch (err) {
+        msg.style.color = "red";
+        msg.innerText = "حدث خطأ: " + err.message;
+    }
+    btn.disabled = false;
+}
+
+var categoryToBoxMap = {
+    "mazallat": "box-mazallat", "sawater": "box-sawater", "hangars": "box-hangars",
+    "pergolas": "box-pergolas", "sandwich": "box-sandwich", "cladding": "box-cladding",
+    "fences": "box-fences", "tents": "box-tents",
+    "work-sawater": "work-sawater", "work-mazallat": "work-mazallat",
+    "work-tents": "work-tents", "work-pergolas": "work-pergolas",
+    "work-hangars": "work-hangars", "work-qarmid": "work-qarmid"
+};
+
+async function fetchWorks() {
+    var adminList = document.getElementById('adminWorksList');
+    var genContainer = document.getElementById('worksGallery');
+    document.querySelectorAll('.dynamic-added-item').forEach(function(el) { el.remove(); });
+    if (genContainer) genContainer.innerHTML = '';
+
+    try {
+        var res = await fetch(SCRIPT_URL);
+        var works = await res.json();
+        var generalHTML = '';
+        var adminHTML = '';
+
+        works.forEach(function(item) {
+            var cat = "general";
+            var title = item.title || "عمل منفذ";
+            var sep = title.indexOf("::");
+            if (sep !== -1) {
+                cat = title.substring(0, sep).trim();
+                title = title.substring(sep + 2).trim();
+            }
+
+            var cardHTML = '<div class="dynamic-added-item" style="background:#fff; border:1px solid #e2e8f0; border-radius:8px; overflow:hidden; margin-top:12px;">' +
+                '<img src="' + item.image + '" style="width:100%; height:180px; object-fit:cover; display:block;">' +
+                '<div style="padding:10px; text-align:right;">' +
+                '<h5 style="margin:0 0 5px; color:#0f1e36; font-size:15px;">' + title + '</h5>' +
+                (item.desc ? '<p style="margin:0; color:#64748b; font-size:13px;">' + item.desc + '</p>' : '') +
+                '</div></div>';
+
+            var targetId = categoryToBoxMap[cat];
+            var targetBox = targetId ? document.getElementById(targetId) : null;
+
+            if (targetBox) {
+                var innerBox = targetBox.querySelector('.service-dynamic-works');
+                if (innerBox) {
+                    innerBox.insertAdjacentHTML('beforeend', cardHTML);
+                } else {
+                    targetBox.insertAdjacentHTML('beforeend', cardHTML);
+                }
+            } else {
+                generalHTML += cardHTML;
+            }
+
+            adminHTML += '<div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #eee; padding:8px 0;">' +
+                '<div style="display:flex; align-items:center; gap:8px;">' +
+                '<img src="' + item.image + '" style="width:45px; height:45px; object-fit:cover; border-radius:4px;">' +
+                '<div><strong style="font-size:13px; display:block;">' + title + '</strong><small style="color:#de9100;">' + cat + '</small></div></div>' +
+                '<button type="button" onclick="removeWork(' + item.row + ')" style="background:#dc2626; color:#fff; border:none; padding:5px 10px; border-radius:4px; cursor:pointer;">حذف</button></div>';
+        });
+
+        if (genContainer) genContainer.innerHTML = generalHTML;
+        if (adminList) adminList.innerHTML = adminHTML || '<p style="text-align:center;">لا توجد أعمال.</p>';
+    } catch (err) {
+        console.log(err);
+    }
+}
+
+async function removeWork(rowNum) {
+    if (!confirm("هل أنت متأكد من حذف هذا العمل؟")) return;
+    await fetch(SCRIPT_URL, {
+        method: "POST",
+        mode: "no-cors",
+        body: JSON.stringify({ action: "delete", row: rowNum })
+    });
+    setTimeout(fetchWorks, 1500);
+}
+
+window.addEventListener("load", fetchWorks);
+</script>
+
+
+</body>
+</html>
